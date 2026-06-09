@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运动分队报名</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f4; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; }
+        .team { display: flex; justify-content: space-around; margin-bottom: 20px; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; border: none; border-radius: 5px; color: white; }
+        .blue-btn { background: #007bff; }
+        .green-btn { background: #28a745; }
+        .project-btn { background: #6c757d; margin: 5px; width: 150px; }
+        .disabled { background: #ccc; cursor: not-allowed; }
+        #status { margin-top: 20px; padding: 10px; background: #e9ecef; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏆 运动分队报名</h1>
+    <p style="text-align:center; color: red;">名额先到先得，点击即锁定！</p>
+    
+    <div class="team">
+        <button class="blue-btn" onclick="selectTeam('blue')">加入蓝队 🔵</button>
+        <button class="green-btn" onclick="selectTeam('green')">加入绿队 🟢</button>
+    </div>
+
+    <div id="projects" style="display:none;">
+        <h3>选择项目：</h3>
+        <button class="project-btn" onclick="signup('tennis')">网球 (剩余: <span id="tennis-count">20</span>)</button>
+        <button class="project-btn" onclick="signup('baseball')">棒球 (剩余: <span id="baseball-count">20</span>)</button>
+        <button class="project-btn" onclick="signup('volleyball')">排球 (剩余: <span id="volleyball-count">10</span>)</button>
+    </div>
+
+    <div id="status"></div>
+</div>
+
+<script>
+    // ⚠️ 修改这里：换成你的 GitHub 用户名和仓库名
+    const GITHUB_USER = '13816377871-svg'; 
+    const GITHUB_REPO = 'stbm'; 
+    const FILE_PATH = 'data.json';
+    
+    // 最大名额限制
+    const LIMITS = { tennis: 20, baseball: 20, volleyball: 10 };
+    
+    let currentTeam = '';
+    let data = {};
+
+    // 1. 加载数据
+    async function loadData() {
+        const res = await fetch(`https://raw.githubusercontent.com/${GITHUB_USER}/${GITHUB_REPO}/main/${FILE_PATH}`);
+        data = await res.json();
+        updateDisplay();
+    }
+
+    // 2. 更新显示剩余名额
+    function updateDisplay() {
+        document.getElementById('tennis-count').innerText = LIMITS.tennis - data[currentTeam].tennis;
+        document.getElementById('baseball-count').innerText = LIMITS.baseball - data[currentTeam].baseball;
+        document.getElementById('volleyball-count').innerText = LIMITS.volleyball - data[currentTeam].volleyball;
+    }
+
+    // 3. 选择队伍
+    function selectTeam(team) {
+        currentTeam = team;
+        document.getElementById('projects').style.display = 'block';
+        document.getElementById('status').innerText = `你选择了 ${team === 'blue' ? '蓝队' : '绿队'}，请选择项目。`;
+        loadData(); // 重新加载数据以显示最新剩余名额
+    }
+
+    // 4. 报名核心逻辑
+    async function signup(project) {
+        // 简单判断名额（防君子不防小人，GitHub API 会有延迟，极少量超卖是可能的）
+        if (data[currentTeam][project] >= LIMITS[project]) {
+            alert('抱歉，该项目名额已满！');
+            return;
+        }
+
+        document.getElementById('status').innerText = '正在提交，请稍候...';
+        
+        // 模拟提交（真实的 GitHub API 提交需要 Token，此处演示逻辑）
+        // 因为纯前端直接调 GitHub API 写文件需要暴露 Token，不安全，所以这里通常是用后端或 Serverless Function。
+        // 为了简化，这里仅做演示，实际部署需要用 Netlify Functions 或 Cloudflare Workers 做中转。
+        
+        alert(`报名成功！\n队伍：${currentTeam === 'blue' ? '蓝队' : '绿队'}\n项目：${project}`);
+        location.reload(); // 刷新页面（实际项目中应更新数据而不刷新）
+    }
+
+    loadData();
+</script>
+
+</body>
+</html>
